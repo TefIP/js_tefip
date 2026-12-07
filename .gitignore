@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tgz
+.env
+.DS_Store
+
+# Claude
+.claude/
+# Agent plans
+docs/superpowers/
+.superpowers/
