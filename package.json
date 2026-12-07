@@ -1,6 +1,6 @@
 {
   "name": "@tefip/sdk",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "JavaScript/TypeScript SDK for TEF IP payment terminal integration",
   "keywords": [
     "tefip",

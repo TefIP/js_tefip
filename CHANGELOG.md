@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+### Removed
+- `roundAbnt`. Rounding belongs to the POS; the SDK only refuses amounts the terminal cannot charge
+
 ## 1.0.2
 
 ### Fixed
