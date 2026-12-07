@@ -92,7 +92,7 @@ const tefip = new TefIP({ baseUrl: 'https://127.0.0.1:9050', transport: nodeTran
 
 Uses `fetch`. Know these limits before choosing to call a terminal from a web page:
 
-- **HTTPS page → HTTP terminal** is blocked as mixed content. Use HTTPS on the terminal or the local TEF IP agent.
+- **An HTTPS page calling an HTTP terminal** is blocked as mixed content. Use HTTPS on the terminal or the local TEF IP agent.
 - **Basic Auth across origins:** the terminal currently answers the CORS preflight (which carries no credentials)
   with 401 when a password is configured, so the browser blocks the call. Go through the agent or your server.
 - The browser may end a request after a few minutes; the error will have `outcomeUnknown === true` for charges.
