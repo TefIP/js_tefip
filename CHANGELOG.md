@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.2
+
+### Fixed
+- A charge or reversal answered with success but without a transaction (such as `null` or `{"message":"..."}`)
+  was reported as approved; it now throws `TefIPUnexpectedError` with `outcomeUnknown`
+- `installments` below 1 or not whole is refused before sending
+- A `timeoutMs` outside 1 to 2147483647 made the request be abandoned at once; it is refused before sending
+- The quick start and the example missed the unknown outcome of an unreadable response
+
 ## 1.0.1
 
 ### Changed
