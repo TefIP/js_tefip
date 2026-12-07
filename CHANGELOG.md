@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+### Changed
+- README reorganized, with badges, table of contents and feature list
+- Examples use `127.0.0.1` as the terminal address
+
 ## 1.0.0
 
 First release.
