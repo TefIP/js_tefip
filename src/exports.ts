@@ -1,6 +1,6 @@
 export type { RequestOptions } from './core/abort';
 export * from './core/errors';
-export { roundAbnt, toChargeAmount } from './core/money';
+export { toChargeAmount } from './core/money';
 export { TefIPClient, type TefIPConfig } from './client';
 export type * from './models/ask';
 export type * from './models/card';

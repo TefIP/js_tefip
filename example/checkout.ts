@@ -1,6 +1,6 @@
 // Run against a terminal (the emulator flavor charges nothing):
 //   npm run build && TEFIP_URL=http://127.0.0.1:9050 npx tsx example/checkout.ts
-import { TefIP, TefIPTransactionType, roundAbnt } from '@tefip/sdk';
+import { TefIP, TefIPTransactionType } from '@tefip/sdk';
 
 const tefip = new TefIP({
   baseUrl: process.env.TEFIP_URL,
@@ -13,9 +13,8 @@ async function checkout(): Promise<void> {
   console.log(`Terminal: ${status}`);
 
   const referenceId = `EXAMPLE-${Date.now()}`;
-  const amount = roundAbnt(3 * 0.885);
   const payment = await tefip.transaction.post(
-    { referenceId, tPag: TefIPTransactionType.pix, amount },
+    { referenceId, tPag: TefIPTransactionType.pix, amount: 2.66 },
     { callerName: 'Example' },
   );
   console.log(`Approved, NSU ${payment.nsu}`);

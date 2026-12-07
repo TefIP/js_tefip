@@ -159,13 +159,7 @@ A `timeoutMs` goes from 1 to 2147483647; omit it to wait.
 3. Do not pass `timeoutMs` to charges and reversals. They wait for the customer, and giving up on your side does
    not cancel anything on the terminal.
 4. Charge amounts are BRL numbers with at most 2 decimals; anything else throws `TefIPValidationError` before a
-   request is sent. Round values you calculate with `roundAbnt` (ABNT NBR 5891, the rule the terminal uses):
-
-```ts
-import { roundAbnt } from '@tefip/sdk';
-
-const amount = roundAbnt(3 * 0.885); // round once, after calculating
-```
+   request is sent. Send the value your POS already closed, rounded by the same rule it uses on the fiscal document.
 
 ### Error Handling
 
@@ -312,7 +306,6 @@ for await (const entry of tefip.log.stream({ signal: controller.signal })) conso
 * ✅ Log retrieval, filtering, download, and real-time streaming
 * ✅ Local push notification to the terminal device
 * ✅ Typed errors with `outcomeUnknown` for charges and reversals
-* ✅ ABNT NBR 5891 rounding (`roundAbnt`)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

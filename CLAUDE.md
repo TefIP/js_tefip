@@ -39,7 +39,7 @@ repository `../tefip` (`lib/src/api/resources/`). The public API shape is `tefip
 
 ```
 src/
-├── core/        # requester, errors, money (ABNT), validation, abort, body readers, decoders
+├── core/        # requester, errors, money, validation, abort, body readers, decoders
 ├── models/      # request and response types, enums, CardRequest factories
 ├── resources/   # one class per kind of endpoint
 ├── transport/   # TefIPTransport, fetch_transport (browser), node_transport (Node)
@@ -61,8 +61,7 @@ testing/         # fakes, fixtures, test builders
 - A money success is believed only if it is an object with `nsu`. Do not require newer fields: older terminals do not
   send them.
 - Charge amounts with more than 2 decimals are refused, never rounded by the SDK.
-- `roundAbnt` must give the same results as the server (ABNT rounding in `../tefip`).
-  Its test vectors are shared; change them only together with the server.
+- No public rounding function: rounding belongs to the POS.
 
 ## Server behaviors the SDK relies on
 

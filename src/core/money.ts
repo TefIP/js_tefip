@@ -1,23 +1,11 @@
 import { TefIPValidationError } from './errors';
 
 const LARGEST_AMOUNT = 1e15;
-const HALF_CENT = 500000;
 
 interface CentParts {
   cents: bigint;
   /** What is left after the cents, in millionths of a cent. */
   rest: number;
-}
-
-/**
- * Rounds to two decimals following ABNT NBR 5891 (an exact half goes to the even cent),
- * the same rule the terminal applies to the sale summary.
- */
-export function roundAbnt(value: number): number {
-  const { cents, rest } = splitCents(value, 'value');
-  const roundsUp = rest > HALF_CENT || (rest === HALF_CENT && cents % 2n === 1n);
-  const rounded = Number(roundsUp ? cents + 1n : cents) / 100;
-  return value < 0 && rounded !== 0 ? -rounded : rounded;
 }
 
 /** Accepts an amount to be charged only when it is positive and has at most two decimals. */

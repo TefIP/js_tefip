@@ -1,28 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TefIPValidationError } from '../src/core/errors';
-import { roundAbnt, toChargeAmount } from '../src/core/money';
-
-describe('roundAbnt', () => {
-  it.each([
-    [2.665, 2.66],
-    [2.675, 2.68],
-    [1.125, 1.12],
-    [0.125, 0.12],
-    [2.6651, 2.67],
-    [2.664, 2.66],
-    [-2.665, -2.66],
-    [0.1 + 0.2, 0.3],
-    [123456789.125, 123456789.12],
-    [10, 10],
-    [0, 0],
-  ])('rounds %s to %s like the server', (value, expected) => {
-    expect(roundAbnt(value)).toBe(expected);
-  });
-
-  it.each([Number.NaN, Number.POSITIVE_INFINITY, 1e21])('throws TefIPValidationError for %s', (value) => {
-    expect(() => roundAbnt(value)).toThrow(TefIPValidationError);
-  });
-});
+import { toChargeAmount } from '../src/core/money';
 
 describe('toChargeAmount', () => {
   it.each([
