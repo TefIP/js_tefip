@@ -159,17 +159,11 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '500':
-          description: 'Operação em andamento ou erro inesperado. Quando já existe uma consulta em andamento, o status HTTP é 500 e o corpo traz `code` 503.'
+          description: Erro inesperado ao ler as transações.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              examples:
-                operacaoEmAndamento:
-                  summary: Consulta ja em andamento
-                  value:
-                    code: 503
-                    message: Operação em andamento
         '503':
           $ref: '#/components/responses/Busy'
         default:
@@ -188,12 +182,13 @@ paths:
         **Parâmetros:**
         - `tPag`: Codigo fiscal do tipo da transacao: "01"=dinheiro, "03"=credito, "04"=debito, "10"=vale alimentacao, "11"=vale refeicao, "13"=vale combustivel, "17"=PIX
         - `referenceId`: ID de referência da transação (opcional)
-        - `amount`: Valor em reais (ex: 5.25)
+        - `amount`: Valor em reais (ex: 5.25), obrigatório, maior que zero e com no máximo duas casas decimais.
+          O terminal não arredonda: envie o valor já fechado pelo PDV
         - `installments`: Número de parcelas (padrão: 1)
         - `installmentType`: Tipo de parcelamento: single=a vista, seller=parcelado vendedor/sem juros, buyer=parcelado comprador/com juros (padrao: single)
         - `details`: Objeto com metadados adicionais da transação (opcional)
 
-        Campos ausentes assumem valores padrão em vez de gerar erro: sem `tPag` o tipo vira desconhecido e sem `amount` o valor é 0.
+        Campos ausentes assumem valores padrão: sem `tPag` o tipo vira desconhecido. Sem `amount` o pagamento é recusado com HTTP 400.
         Corpo que não é um objeto JSON ou campo com tipo errado resulta em HTTP 500.
       operationId: createTransaction
       parameters:
@@ -290,12 +285,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/TransactionResponse'
         '400':
-          description: Não foi possível criar o pagamento ou cabeçalho X-Caller-Name inválido
+          description: 'Não foi possível criar o pagamento, `amount` inválido ou cabeçalho X-Caller-Name inválido'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               examples:
+                valorInvalido:
+                  summary: 'amount ausente, zero, negativo ou com mais de duas casas'
+                  value:
+                    code: 400
+                    message: 'Requisição inválida: amount deve ser maior que zero e ter no máximo duas casas decimais'
                 cabecalhoInvalido:
                   summary: Cabeçalho X-Caller-Name inválido
                   value:
@@ -375,19 +375,11 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '500':
-          description: |
-            `referenceId` inexistente, operação em andamento ou erro inesperado.
-            Uma consulta já em andamento responde HTTP 500 com `code` 503 no corpo.
+          description: '`referenceId` inexistente ou erro inesperado.'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              examples:
-                operacaoEmAndamento:
-                  summary: Consulta ja em andamento
-                  value:
-                    code: 503
-                    message: Operação em andamento
         '503':
           $ref: '#/components/responses/Busy'
         default:
@@ -4529,6 +4521,8 @@ components:
     Transaction:
       type: object
       description: Requisição de processamento de transação de pagamento
+      required:
+        - amount
       properties:
         tPag:
           description: 'Tipo de pagamento (01=dinheiro, 03=credito, 04=debito, 10=vale alimentacao, 11=vale refeicao, 13=vale combustivel, 17=PIX)'
@@ -4547,7 +4541,7 @@ components:
           type: string
           example: abc123
         amount:
-          description: Valor da transação em reais
+          description: 'Valor em reais, maior que zero e com no máximo duas casas decimais. O terminal não arredonda.'
           type: number
           format: double
           example: 5.25
