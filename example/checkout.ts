@@ -1,6 +1,6 @@
 // Run against a terminal (the emulator flavor charges nothing):
 //   npm run build && TEFIP_URL=http://127.0.0.1:9050 npx tsx example/checkout.ts
-import { TefIP, TefIPRequestError, TefIPTransactionType, roundAbnt } from '@tefip/sdk';
+import { TefIP, TefIPTransactionType, roundAbnt } from '@tefip/sdk';
 
 const tefip = new TefIP({
   baseUrl: process.env.TEFIP_URL,
@@ -22,7 +22,7 @@ async function checkout(): Promise<void> {
 }
 
 checkout().catch((error: unknown) => {
-  if (error instanceof TefIPRequestError && error.outcomeUnknown) {
+  if ((error as { outcomeUnknown?: unknown } | null)?.outcomeUnknown === true) {
     console.error('Result unknown: check the terminal before charging again.');
   }
   console.error(error instanceof Error ? error.message : error);

@@ -58,6 +58,8 @@ testing/         # fakes, fixtures, test builders
 - `outcomeUnknown` is `true` for any failure of a money call that may have reached the acquirer: network error,
   timeout, abort, unreadable success response, 408 and 5xx. The only 503 that is `false` is the terminal's own
   `{ code: 503, message }`; a proxy or relay 503 stays `true`. When in doubt, it is `true`.
+- A money success is believed only if it is an object with `nsu`. Do not require newer fields: older terminals do not
+  send them.
 - Charge amounts with more than 2 decimals are refused, never rounded by the SDK.
 - `roundAbnt` must give the same results as the server (ABNT rounding in `../tefip`).
   Its test vectors are shared; change them only together with the server.

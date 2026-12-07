@@ -2,7 +2,7 @@ import type { RequestOptions } from '../core/abort';
 import { toDate, toDetails } from '../core/decoders';
 import { toChargeAmount } from '../core/money';
 import type { TefIPRequester } from '../core/requester';
-import { callerNameHeader, plainPathSegment } from '../core/validation';
+import { callerNameHeader, plainPathSegment, requireInstallments } from '../core/validation';
 import type { Transaction, TransactionRequest, TransactionResponse } from '../models/transaction';
 
 export interface MoneyOptions extends RequestOptions {
@@ -17,7 +17,8 @@ export class TransactionResource {
   async post(request: TransactionRequest, options: MoneyOptions = {}): Promise<TransactionResponse> {
     const amount = toChargeAmount(request.amount, 'amount');
     if (request.referenceId !== undefined) plainPathSegment(request.referenceId, 'referenceId');
-    return this.requester.json<TransactionResponse>(
+    requireInstallments(request.installments);
+    return this.requester.json(
       {
         method: 'POST',
         path: '/transaction',
@@ -26,6 +27,7 @@ export class TransactionResource {
         movesMoney: true,
       },
       options,
+      toTransactionResponse,
     );
   }
 
@@ -46,7 +48,7 @@ export class ReversalResource {
 
   /** Reverses a charge once. On an error with `outcomeUnknown`, check the terminal first. */
   async post(referenceId: string, options: MoneyOptions = {}): Promise<TransactionResponse> {
-    return this.requester.json<TransactionResponse>(
+    return this.requester.json(
       {
         method: 'POST',
         path: `/transaction/${plainPathSegment(referenceId, 'referenceId')}/reversal`,
@@ -54,8 +56,17 @@ export class ReversalResource {
         movesMoney: true,
       },
       options,
+      toTransactionResponse,
     );
   }
+}
+
+/** Every terminal version sends `nsu`, even as `null`; a success without it did not come from a charge. */
+function toTransactionResponse(payload: unknown): TransactionResponse {
+  const isObject = typeof payload === 'object' && payload !== null && !Array.isArray(payload);
+  if (isObject && 'nsu' in payload) return payload as TransactionResponse;
+  const found = isObject ? `keys [${Object.keys(payload).join(', ')}]` : JSON.stringify(payload);
+  throw new Error(`transaction response must be an object with nsu, got ${found}`);
 }
 
 function toTransaction(payload: unknown): Transaction {

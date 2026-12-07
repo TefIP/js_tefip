@@ -86,7 +86,8 @@ import { TefIP, nodeTransport } from '@tefip/sdk';
 const tefip = new TefIP({ baseUrl: 'https://127.0.0.1:9050', transport: nodeTransport({ ca }) });
 ```
 
-`nodeTransport` exists only in the Node build.
+`nodeTransport` exists only in the Node build. With TypeScript `"moduleResolution": "Bundler"`, add
+`"customConditions": ["node"]` to your tsconfig so it is found.
 
 ### Browsers
 
@@ -117,7 +118,7 @@ npm install @tefip/sdk
 ## How to Use
 
 ```ts
-import { TefIP, TefIPTransactionType, TefIPRequestError } from '@tefip/sdk';
+import { TefIP, TefIPTransactionType } from '@tefip/sdk';
 
 const tefip = new TefIP({ baseUrl: 'http://127.0.0.1:9050', username: 'user', password: 'secret' });
 
@@ -128,7 +129,7 @@ try {
   );
   console.log(payment.nsu, payment.txid);
 } catch (error) {
-  if (error instanceof TefIPRequestError && error.outcomeUnknown) {
+  if ((error as { outcomeUnknown?: unknown } | null)?.outcomeUnknown === true) {
     // The customer may have been charged. Do NOT charge again: check the terminal or the acquirer.
   }
   throw error;
@@ -146,6 +147,7 @@ try {
 
 Every method accepts `{ timeoutMs, signal }` as its last argument. Charges, reversals, `ask` and `askForm` wait for
 a person: they ignore the configured `timeoutMs` and obey only one passed in the call.
+A `timeoutMs` goes from 1 to 2147483647; omit it to wait.
 
 ### Money safety — read before charging
 
@@ -167,7 +169,8 @@ const amount = roundAbnt(3 * 0.885); // round once, after calculating
 
 ### Error Handling
 
-All errors extend `TefIPError`.
+All errors extend `TefIPError`. Two classes carry `outcomeUnknown`, so test that property rather than the class,
+as in the quick start.
 
 | Class                  | When                                               | Useful fields                               |
 | ---------------------- | -------------------------------------------------- | ------------------------------------------- |
@@ -196,6 +199,7 @@ await tefip.reversal.post('ORDER-1002', { callerName: 'Checkout 1' });
 
 - `referenceId` of a charge cannot contain spaces, accents, `/`, `?`, `#` or `%`: the terminal compares the URL as
   sent, so `/transaction/{referenceId}` could not query or reverse it. The SDK refuses it before charging.
+- `installments`: a whole number, 1 or more.
 - `callerName`: 1 to 64 characters of `A-Z a-z 0-9 space . _ -`.
 
 ### Order Queue (Card)

@@ -3,6 +3,20 @@ import { TefIPValidationError } from './errors';
 const CALLER_NAME = /^[A-Za-z0-9 ._-]{1,64}$/;
 const PLAIN_SEGMENT = /^[A-Za-z0-9\-._~!$&'()*+,;=:@]+$/;
 const DOT_SEGMENTS = ['.', '..'];
+const LONGEST_TIMER_MS = 2_147_483_647;
+
+/** A longer or non numeric delay makes the timer fire at once, abandoning a request already sent. */
+export function requireTimeLimit(timeoutMs: number): void {
+  if (timeoutMs >= 1 && timeoutMs <= LONGEST_TIMER_MS) return;
+  throw new TefIPValidationError(
+    `timeoutMs must be from 1 to ${LONGEST_TIMER_MS}, or omitted to wait, got ${timeoutMs}`,
+  );
+}
+
+export function requireInstallments(installments: number | undefined): void {
+  if (installments === undefined || (Number.isInteger(installments) && installments >= 1)) return;
+  throw new TefIPValidationError(`installments must be a whole number of 1 or more, got ${installments}`);
+}
 
 export function callerNameHeader(callerName: string | undefined): Record<string, string> {
   if (callerName === undefined) return {};

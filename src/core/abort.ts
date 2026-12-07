@@ -1,3 +1,5 @@
+import { requireTimeLimit } from './validation';
+
 export interface RequestOptions {
   /** Gives up after this many milliseconds. Without it the SDK waits as long as the terminal does. */
   timeoutMs?: number;
@@ -14,6 +16,7 @@ export interface AbortScope {
 
 export function openAbortScope({ timeoutMs, signal }: RequestOptions): AbortScope {
   if (timeoutMs === undefined) return { signal, timedOut: () => false, disarm: () => {}, close: () => {} };
+  requireTimeLimit(timeoutMs);
 
   const controller = new AbortController();
   const forward = () => controller.abort();

@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { TefIPRequestError, TefIPUnexpectedError, TefIPValidationError } from '../src/core/errors';
 import { buildSubject, kBaseUrl, type Call } from '../testing/build_subject';
 import { kBusyError, kRefusedError } from '../testing/mocks/device';
-import { kTransactionRequest, kTransactionResponse, kTransactionRow, kTransactionRowWithTextDetails } from '../testing/mocks/transaction';
+import {
+  kNotATransactionBodies,
+  kOldTerminalResponse,
+  kTransactionRequest,
+  kTransactionResponse,
+  kTransactionRow,
+  kTransactionRowWithTextDetails,
+} from '../testing/mocks/transaction';
 
 const moneyCalls: Array<[string, Call]> = [
   ['charge', (tefip) => tefip.transaction.post(kTransactionRequest)],
@@ -30,6 +37,13 @@ describe('transaction.post', () => {
   it.each(['PDV 1', 'a/b', ''])('refuses the referenceId %j that /transaction routes could not address', async (referenceId) => {
     const { tefip, transport } = buildSubject();
     const pending = tefip.transaction.post({ ...kTransactionRequest, referenceId });
+    await expect(pending).rejects.toBeInstanceOf(TefIPValidationError);
+    expect(transport.requests).toHaveLength(0);
+  });
+
+  it.each([0, -1, 1.5, Number.NaN])('refuses %s installments without calling the terminal', async (installments) => {
+    const { tefip, transport } = buildSubject();
+    const pending = tefip.transaction.post({ ...kTransactionRequest, installments });
     await expect(pending).rejects.toBeInstanceOf(TefIPValidationError);
     expect(transport.requests).toHaveLength(0);
   });
@@ -96,6 +110,48 @@ describe.each(moneyCalls)('%s outcome', (_, call) => {
     const error = await call(tefip).catch((reason: unknown) => reason);
     expect(error).toBeInstanceOf(TefIPUnexpectedError);
     expect(error).toMatchObject({ outcomeUnknown: true });
+  });
+});
+
+describe.each(moneyCalls)('%s success response', (_, call) => {
+  it.each(kNotATransactionBodies)('leaves the outcome unknown when it is %s', async (body) => {
+    const { tefip, transport } = buildSubject();
+    transport.replyText(body);
+    const error = await call(tefip).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(TefIPUnexpectedError);
+    expect(error).toMatchObject({ outcomeUnknown: true });
+    expect(transport.requests).toHaveLength(1);
+  });
+
+  it('is accepted from an older terminal that sends fewer fields', async () => {
+    const { tefip, transport } = buildSubject();
+    transport.replyJson(kOldTerminalResponse);
+    await expect(call(tefip)).resolves.toEqual(kOldTerminalResponse);
+  });
+});
+
+describe('time limit', () => {
+  it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, 2147483648])(
+    'refuses a timeoutMs of %s before sending the charge',
+    async (timeoutMs) => {
+      const { tefip, transport } = buildSubject();
+      const pending = tefip.transaction.post(kTransactionRequest, { timeoutMs });
+      await expect(pending).rejects.toBeInstanceOf(TefIPValidationError);
+      expect(transport.requests).toHaveLength(0);
+    },
+  );
+
+  it('refuses an unusable configured timeoutMs on a query', async () => {
+    const { tefip, transport } = buildSubject({ timeoutMs: 0 });
+    await expect(tefip.status.get()).rejects.toBeInstanceOf(TefIPValidationError);
+    expect(transport.requests).toHaveLength(0);
+  });
+
+  it('accepts the longest timeoutMs a timer can hold', async () => {
+    const { tefip, transport } = buildSubject();
+    transport.replyJson(kTransactionResponse);
+    await tefip.transaction.post(kTransactionRequest, { timeoutMs: 2147483647 });
+    expect(transport.requests).toHaveLength(1);
   });
 });
 

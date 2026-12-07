@@ -39,3 +39,7 @@ export const kTransactionRow = {
 };
 
 export const kTransactionRowWithTextDetails = { ...kTransactionRow, paymentDetails: '{"a":1}' };
+
+export const kNotATransactionBodies = ['null', '[]', '"ok"', '1', '{}', '{"message":"erro do gateway"}'];
+
+export const kOldTerminalResponse = { nsu: null, message: null, details: null };
