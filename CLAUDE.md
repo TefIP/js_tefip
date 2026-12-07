@@ -33,8 +33,7 @@ Guidance for coding agents working in this repository.
 ## Project
 
 `@tefip/sdk` is the JavaScript/TypeScript client of the TEF IP terminal REST API. The server lives in the sibling
-repository `../tefip` (`lib/src/api/resources/`); `../dart_tefip` is the reference SDK. The public API mirrors it:
-`tefip.<resource>.<verb>()`.
+repository `../tefip` (`lib/src/api/resources/`). The public API shape is `tefip.<resource>.<verb>()`.
 
 ## Structure
 
@@ -60,7 +59,7 @@ testing/         # fakes, fixtures, test builders
   timeout, abort, unreadable success response, 408 and 5xx. The only 503 that is `false` is the terminal's own
   `{ code: 503, message }`; a proxy or relay 503 stays `true`. When in doubt, it is `true`.
 - Charge amounts with more than 2 decimals are refused, never rounded by the SDK.
-- `roundAbnt` must give the same results as the server (`currency_double_precision_extension.dart` in `../tefip`).
+- `roundAbnt` must give the same results as the server (ABNT rounding in `../tefip`).
   Its test vectors are shared; change them only together with the server.
 
 ## Server behaviors the SDK relies on
